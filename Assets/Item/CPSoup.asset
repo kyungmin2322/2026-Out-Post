@@ -21,6 +21,8 @@ MonoBehaviour:
   attackBonus: 0
   defenseBonus: 0
   moveSpeedBonus: 0
+  defenseBuffPercent: 0.2
+  buffDuration: 10
   pickPower: 0
   attackRecoveryDuration: 0
   toolType: 0

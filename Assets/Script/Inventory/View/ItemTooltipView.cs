@@ -49,7 +49,7 @@ public class ItemTooltipView : MonoBehaviour
         itemNameText.text = item.item.itemName;
         itemTypeText.text = item.item.itemType.ToString();
 
-        string statText = GetStatText(item.item);
+        string statText = GetStatText(item.item, GetEquippedItem(item.item));
 
         if (string.IsNullOrEmpty(statText))
         {
@@ -68,11 +68,25 @@ public class ItemTooltipView : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    private string GetStatText(ItemData item)
+    public static string GetStatText(ItemData item, ItemData equippedItem = null)
     {
-        ItemData equippedItem = GetEquippedItem(item);
+        if (item == null) return "";
 
         string text = "";
+
+        if (item.allStatLevelBonus > 0)
+            text += $"착용 중 모든 스탯 +{item.allStatLevelBonus}레벨 효과\n";
+
+        if (item.HasUseEffect)
+        {
+            if (item.restoreHp > 0) text += $"체력 {item.restoreHp} 회복\n";
+            if (item.restoreMp > 0) text += $"마나 {item.restoreMp} 회복\n";
+            if (item.attackBuffPercent > 0f)
+                text += $"공격력 +{item.attackBuffPercent * 100f:0.#}% ({item.buffDuration:0.#}초)\n";
+            if (item.defenseBuffPercent > 0f)
+                text += $"방어력 +{item.defenseBuffPercent * 100f:0.#}% ({item.buffDuration:0.#}초)\n";
+            text += "핫바 선택 후 우클릭으로 사용\n";
+        }
 
         text += GetIntStatLine(
             "체력",
@@ -125,7 +139,7 @@ public class ItemTooltipView : MonoBehaviour
 
         return equippedStack.item;
     }
-    private string GetIntStatLine(
+    private static string GetIntStatLine(
     string statName,
     int value,
     int? equippedValue)
@@ -152,7 +166,7 @@ public class ItemTooltipView : MonoBehaviour
 
         return line + "\n";
     }
-    private string GetFloatStatLine(
+    private static string GetFloatStatLine(
     string statName,
     float value,
     float? equippedValue)
@@ -183,7 +197,7 @@ public class ItemTooltipView : MonoBehaviour
 
         return line + "\n";
     }
-    private string GetComparisonText(float difference)
+    private static string GetComparisonText(float difference)
     {
         if (difference > 0f)
         {

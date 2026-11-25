@@ -188,6 +188,8 @@ public class StatusEffectModel : MonoBehaviour
             return;
         }
 
+        playerPresenter.AddStatusPercentStats(effect.AttackPercent, effect.DefensePercent);
+
         if (effect.AttackModifier != 0 || effect.DefenseModifier != 0)
         {
             playerPresenter.AddStatusStats(
@@ -204,6 +206,8 @@ public class StatusEffectModel : MonoBehaviour
         {
             return;
         }
+
+        playerPresenter.RemoveStatusPercentStats(effect.AttackPercent, effect.DefensePercent);
 
         if (effect.AttackModifier != 0 || effect.DefenseModifier != 0)
         {

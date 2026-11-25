@@ -209,6 +209,14 @@ public class PlayerPresenter : MonoBehaviour, IDamageable
             return;
         }
 
+        if (restorePositionCoroutine == null && inputManager.IsUseItemPressed &&
+            (UnityEngine.EventSystems.EventSystem.current == null ||
+             !UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()))
+        {
+            ItemData item = GetHeldItem();
+            if (item != null && item.HasUseEffect) TryConsumeHeldItem(item);
+        }
+
         if (inputManager.IsToggleToolPressed)
         {
             ToggleTool();
@@ -588,6 +596,27 @@ public class PlayerPresenter : MonoBehaviour, IDamageable
 
         ItemData item = GetHeldItem();
         return specialAttackQueued ? ExecuteSwordWave(item) : ExecuteMousePriorityAction(item);
+    }
+
+    private bool TryConsumeHeldItem(ItemData item)
+    {
+        if (IsDead || !item.HasUseEffect || hotbarPresenter == null ||
+            ((item.attackBuffPercent > 0f || item.defenseBuffPercent > 0f) && statusEffectModel == null))
+            return false;
+        if (!hotbarPresenter.ConsumeSelectedItem()) return false;
+
+        playerModel.Heal(item.restoreHp);
+        playerModel.RecoverMp(item.restoreMp);
+        // Food is a beneficial effect, so it bypasses the damage-invincibility gate.
+        // AddEffect replaces the same type: refreshing food never compounds its percentage.
+        if (item.buffDuration > 0f && item.attackBuffPercent > 0f)
+            statusEffectModel.AddEffect(new StatusEffectData(StatusEffectType.AttackUp,
+                item.buffDuration, 0f, attackPercent: item.attackBuffPercent));
+        if (item.buffDuration > 0f && item.defenseBuffPercent > 0f)
+            statusEffectModel.AddEffect(new StatusEffectData(StatusEffectType.DefenseUp,
+                item.buffDuration, 0f, defensePercent: item.defenseBuffPercent));
+        NotifyStatusChanged();
+        return true;
     }
 
     private ItemData GetHeldItem()
@@ -1004,11 +1033,25 @@ public class PlayerPresenter : MonoBehaviour, IDamageable
     public void AddStatusStats(int attackModifier, int defenseModifier)
     {
         playerModel.AddStatusStats(attackModifier, defenseModifier);
+        NotifyStatusChanged();
     }
 
     public void RemoveStatusStats(int attackModifier, int defenseModifier)
     {
         playerModel.RemoveStatusStats(attackModifier, defenseModifier);
+        NotifyStatusChanged();
+    }
+
+    public void AddStatusPercentStats(float attackPercent, float defensePercent)
+    {
+        playerModel.AddStatusPercentStats(attackPercent, defensePercent);
+        NotifyStatusChanged();
+    }
+
+    public void RemoveStatusPercentStats(float attackPercent, float defensePercent)
+    {
+        playerModel.RemoveStatusPercentStats(attackPercent, defensePercent);
+        NotifyStatusChanged();
     }
 
     public void LoadPlayerData(PlayerSaveData saveData)

@@ -21,6 +21,7 @@ MonoBehaviour:
   attackBonus: 0
   defenseBonus: 0
   moveSpeedBonus: 0
+  allStatLevelBonus: 1
   toolType: 0
   description: 
   placeablePrefab: {fileID: 0}

@@ -46,6 +46,19 @@ public class ItemData : ScriptableObject
     public int attackBonus;
     public int defenseBonus;
     public float moveSpeedBonus;
+    [Tooltip("착용 중 모든 능력치에 성장 1레벨당 증가량을 적용합니다. 영구 성장 레벨은 변경하지 않습니다.")]
+    [Min(0)] public int allStatLevelBonus;
+
+    [Header("Use Effects (select in hotbar, right click)")]
+    [Min(0)] public int restoreHp;
+    [Min(0)] public int restoreMp;
+    [Min(0f)] public float attackBuffPercent;
+    [Min(0f)] public float defenseBuffPercent;
+    [Min(0f)] public float buffDuration;
+
+    public bool HasUseEffect => (itemType == ItemType.Food || itemType == ItemType.Consumable) &&
+        (restoreHp > 0 || restoreMp > 0 ||
+         (buffDuration > 0f && (attackBuffPercent > 0f || defenseBuffPercent > 0f)));
 
     [Header(" Pick Stats")]
 

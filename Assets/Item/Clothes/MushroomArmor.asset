@@ -17,9 +17,9 @@ MonoBehaviour:
   itemType: 2
   itemGrade: 0
   icon: {fileID: 21300000, guid: e72917e2e1a5f5a44bd52c7a28c307ef, type: 3}
-  hpBonus: 0
+  hpBonus: 20
   attackBonus: 0
-  defenseBonus: 0
+  defenseBonus: 5
   moveSpeedBonus: 0
   toolType: 0
   description: 

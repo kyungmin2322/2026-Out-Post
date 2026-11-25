@@ -223,6 +223,8 @@ public class InventoryPresenter : MonoBehaviour
     {
         inventoryView.Refresh(inventoryModel.Items);
         equipmentView.Refresh(equipmentModel);
+        if (playerModel != null)
+            playerModel.GetComponent<PlayerPresenter>()?.NotifyStatusChanged();
     }
 
     private void OnInventorySlotClicked(int slotIndex)

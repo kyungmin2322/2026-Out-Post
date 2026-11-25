@@ -229,6 +229,9 @@ public class ChestView : MonoBehaviour
         IReadOnlyList<ItemStack> inventoryItems,
         IReadOnlyList<ItemStack> chestItems)
     {
+        if (chestItems != null && chestSlots.Count != chestItems.Count)
+            CreateOrBindSlots(chestContent, chestItems.Count, ChestSlotArea.Chest, chestSlots);
+
         RefreshSlots(hotbarSlots, hotbarItems);
         RefreshSlots(inventorySlots, inventoryItems);
         RefreshSlots(chestSlots, chestItems);
@@ -398,6 +401,9 @@ public class ChestView : MonoBehaviour
 
         ChestSlotView[] existingSlots =
             content.GetComponentsInChildren<ChestSlotView>(true);
+
+        for (int i = requiredCount; i < existingSlots.Length; i++)
+            existingSlots[i].gameObject.SetActive(false);
 
         for (int i = 0;
              i < existingSlots.Length && result.Count < requiredCount;

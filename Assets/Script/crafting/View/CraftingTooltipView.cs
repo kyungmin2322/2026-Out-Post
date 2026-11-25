@@ -58,6 +58,8 @@ public class CraftingTooltipView : MonoBehaviour
         if (itemDescriptionText != null)
         {
             itemDescriptionText.text = recipe.Description;
+            string stats = ItemTooltipView.GetStatText(recipe.ResultItem);
+            if (!string.IsNullOrEmpty(stats)) itemDescriptionText.text += "\n\n" + stats;
         }
 
         if (ingredientTitleText != null)

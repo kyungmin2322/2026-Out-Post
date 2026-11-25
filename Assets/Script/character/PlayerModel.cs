@@ -97,6 +97,8 @@ public class PlayerModel : MonoBehaviour
     // 상태 효과 추가 공격력, 방어력
     private int statusAttackBonus;
     private int statusDefenseBonus;
+    private float statusAttackPercent;
+    private float statusDefensePercent;
 
     public ToolType CurrentToolType => currentToolType;
     public bool IsPickaxeMode => currentToolType == ToolType.Pickaxe;
@@ -113,19 +115,34 @@ public class PlayerModel : MonoBehaviour
     public float MoveSpeed =>
     baseMoveSpeed + equipmentMoveSpeedBonus + moveSpeedUpgradeLevel * moveSpeedIncreasePerUpgrade;
 
-    public int AttackPower =>
+    private int UnbuffedAttackPower =>
         baseAttackPower + equipmentAttackBonus + statusAttackBonus + attackUpgradeLevel * attackIncreasePerUpgrade;
+
+    public int AttackPower => Mathf.RoundToInt(UnbuffedAttackPower * (1f + statusAttackPercent));
 
     public int GetAttackDamage(ItemData heldItem)
     {
         // Pickaxes and hoes also use ItemType.Weapon, but are not combat weapons.
         int heldWeaponBonus = heldItem != null && heldItem.itemType == ItemType.Weapon &&
             heldItem.toolType == ToolType.Sword ? heldItem.attackBonus : 0;
-        return Mathf.Max(1, AttackPower + heldWeaponBonus);
+        return Mathf.Max(1, Mathf.RoundToInt((UnbuffedAttackPower + heldWeaponBonus) * (1f + statusAttackPercent)));
     }
 
     public int DefensePower =>
-        baseDefensePower + equipmentDefenseBonus + statusDefenseBonus + defenseUpgradeLevel * defenseIncreasePerUpgrade;
+        Mathf.RoundToInt((baseDefensePower + equipmentDefenseBonus + statusDefenseBonus +
+            defenseUpgradeLevel * defenseIncreasePerUpgrade) * (1f + statusDefensePercent));
+
+    public void AddStatusPercentStats(float attackPercent, float defensePercent)
+    {
+        statusAttackPercent += attackPercent;
+        statusDefensePercent += defensePercent;
+    }
+
+    public void RemoveStatusPercentStats(float attackPercent, float defensePercent)
+    {
+        statusAttackPercent = Mathf.Max(0f, statusAttackPercent - attackPercent);
+        statusDefensePercent = Mathf.Max(0f, statusDefensePercent - defensePercent);
+    }
 
     public float DashSpeed => dashSpeed;
     public float DashDuration => dashDuration;
@@ -367,10 +384,11 @@ public class PlayerModel : MonoBehaviour
             return;
         }
 
-        equipmentHpBonus += item.hpBonus;
-        equipmentAttackBonus += item.attackBonus;
-        equipmentDefenseBonus += item.defenseBonus;
-        equipmentMoveSpeedBonus += item.moveSpeedBonus;
+        equipmentHpBonus += item.hpBonus + item.allStatLevelBonus * hpIncreasePerUpgrade;
+        equipmentMpBonus += item.allStatLevelBonus * mpIncreasePerUpgrade;
+        equipmentAttackBonus += item.attackBonus + item.allStatLevelBonus * attackIncreasePerUpgrade;
+        equipmentDefenseBonus += item.defenseBonus + item.allStatLevelBonus * defenseIncreasePerUpgrade;
+        equipmentMoveSpeedBonus += item.moveSpeedBonus + item.allStatLevelBonus * moveSpeedIncreasePerUpgrade;
 
         ClampCurrentHp();
         ClampCurrentMp();
@@ -389,10 +407,11 @@ public class PlayerModel : MonoBehaviour
             return;
         }
 
-        equipmentHpBonus -= item.hpBonus;
-        equipmentAttackBonus -= item.attackBonus;
-        equipmentDefenseBonus -= item.defenseBonus;
-        equipmentMoveSpeedBonus -= item.moveSpeedBonus;
+        equipmentHpBonus -= item.hpBonus + item.allStatLevelBonus * hpIncreasePerUpgrade;
+        equipmentMpBonus -= item.allStatLevelBonus * mpIncreasePerUpgrade;
+        equipmentAttackBonus -= item.attackBonus + item.allStatLevelBonus * attackIncreasePerUpgrade;
+        equipmentDefenseBonus -= item.defenseBonus + item.allStatLevelBonus * defenseIncreasePerUpgrade;
+        equipmentMoveSpeedBonus -= item.moveSpeedBonus + item.allStatLevelBonus * moveSpeedIncreasePerUpgrade;
 
         ClampCurrentHp();
         ClampCurrentMp();

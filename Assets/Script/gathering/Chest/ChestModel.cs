@@ -24,6 +24,10 @@ public class ChestModel : MonoBehaviour
     private List<ItemStack> startingItems =
         new List<ItemStack>();
 
+    [Header("테스트용 보충")]
+    [Tooltip("씬을 시작할 때 시작 아이템의 부족한 수량만 보충합니다. 기존 아이템은 유지합니다.")]
+    [SerializeField] private bool restockStartingItemsOnLoad;
+
     public List<ItemStack> Items { get; private set; } =
         new List<ItemStack>();
 
@@ -375,6 +379,8 @@ public class ChestModel : MonoBehaviour
         if (hasSavedData)
         {
             Items = loadedItems;
+            if (restockStartingItemsOnLoad)
+                RestockStartingItems();
         }
         else
         {
@@ -470,6 +476,40 @@ public class ChestModel : MonoBehaviour
                 startingItem.item,
                 amount
             );
+        }
+    }
+
+    private void RestockStartingItems()
+    {
+        if (startingItems == null)
+            return;
+
+        var desiredAmounts = new Dictionary<ItemData, int>();
+        foreach (ItemStack stack in startingItems)
+        {
+            if (IsEmpty(stack))
+                continue;
+
+            desiredAmounts.TryGetValue(stack.item, out int amount);
+            desiredAmounts[stack.item] = amount + stack.amount;
+        }
+
+        foreach (var entry in desiredAmounts)
+        {
+            int currentAmount = 0;
+            foreach (ItemStack stack in Items)
+            {
+                if (!IsEmpty(stack) && stack.item == entry.Key)
+                    currentAmount += stack.amount;
+            }
+
+            int missingAmount = entry.Value - currentAmount;
+            if (missingAmount <= 0)
+                continue;
+
+            int remaining = AddItemAndGetRemaining(entry.Key, missingAmount);
+            if (remaining > 0)
+                Debug.LogWarning($"{gameObject.name}: 테스트 아이템 {entry.Key.name} {remaining}개를 보충할 공간이 부족합니다.", this);
         }
     }
 

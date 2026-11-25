@@ -21,6 +21,8 @@ MonoBehaviour:
   attackBonus: 0
   defenseBonus: 0
   moveSpeedBonus: 0
+  restoreHp: 20
+  restoreMp: 20
   pickPower: 0
   attackRecoveryDuration: 0
   toolType: 0

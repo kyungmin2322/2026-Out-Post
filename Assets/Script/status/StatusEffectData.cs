@@ -24,6 +24,8 @@ public class StatusEffectData
 
     // 방어력 변화량
     public int DefenseModifier { get; private set; }
+    public float AttackPercent { get; private set; }
+    public float DefensePercent { get; private set; }
 
     // 상태효과가 시작된 후 지난 시간
     private float elapsedTime;
@@ -39,7 +41,9 @@ public class StatusEffectData
         float value,
         float tickInterval = 1f,
         int attackModifier = 0,
-        int defenseModifier = 0)
+        int defenseModifier = 0,
+        float attackPercent = 0f,
+        float defensePercent = 0f)
     {
         EffectType = effectType;
 
@@ -51,6 +55,8 @@ public class StatusEffectData
 
         AttackModifier = attackModifier;
         DefenseModifier = defenseModifier;
+        AttackPercent = attackPercent;
+        DefensePercent = defensePercent;
 
         elapsedTime = 0f;
         tickCount = 0;

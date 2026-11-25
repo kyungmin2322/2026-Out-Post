@@ -12,6 +12,7 @@ public class PlayerInputManager : MonoBehaviour
     public bool IsDashPressed { get; private set; }
     // Q is separate from right-click placement/planting.
     public bool IsSpecialAttackPressed => Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame;
+    public bool IsUseItemPressed => Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame;
     public bool IsToggleToolPressed { get; private set; }
 
     // (경민) 0806 스탯창 관련 입력 추가
