@@ -113,7 +113,7 @@ public DifficultyDiagnosis Diagnose(PlayLogEntry snapshot)
 |---|---|
 | 김경민 ([@kyungmin2322](https://github.com/kyungmin2322)) | 시드 맵·청크 스트리밍 · NPC 3종(조언·퀘스트 / 상점 / 전투 동료) · NPC 난관 진단 팁과 플레이 로그 · 상자 |
 | 이건호 ([@Lee-GunHo](https://github.com/Lee-GunHo)) | 게임 기획 · 인벤토리 · 핫바 · 제작 시스템과 UI · Blender 3D 에셋 |
-| [@minsang1119](https://github.com/minsang1119) | 몬스터 AI·웨이브 · 보스 · 플레이어 상태·스탯 · 넥서스 파괴 |
+| 박민상 ([@minsang1119](https://github.com/minsang1119) | 몬스터 AI·웨이브 · 보스 · 플레이어 상태·스탯 · 넥서스 파괴 |
 
 ## 폴더 구조 (담당 부분)
 
